@@ -201,6 +201,7 @@ const configurarEventosAppOriginal = GameApp.prototype.configurarEventos;
 GameApp.prototype.configurarEventos = function () {
   if (!this._eventosModoVinculados) {
     this._eventosModoVinculados = true;
+    // Esto guarda el modo que se escogió en la pantalla del mazo para usarlo al entrar a la batalla.
     this.addEventListener('start-battle', (evento) => {
       this.modoBatallaPendiente = evento.detail?.mode === 'automatic' ? 'automatic' : 'manual';
     });
@@ -212,6 +213,7 @@ const renderAppOriginal = GameApp.prototype.render;
 GameApp.prototype.render = function () {
   renderAppOriginal.call(this);
   const vistaBatalla = this.querySelector('#view-battle');
+  // Con esto le paso a la batalla el modo escogido, o manual si no se eligió otro.
   if (vistaBatalla && this.batallaPendiente && typeof vistaBatalla.aplicarModoInicial === 'function') {
     vistaBatalla.aplicarModoInicial(this.modoBatallaPendiente || 'manual');
   }

@@ -356,6 +356,7 @@ customElements.define('deck-selector', DeckSelector);
 
 const renderMazoOriginal = DeckSelector.prototype.render;
 DeckSelector.prototype.render = function () {
+  // Esto agrega la opción para escoger el modo antes de iniciar la batalla.
   if (!this.modoBatalla) this.modoBatalla = 'manual';
   renderMazoOriginal.call(this);
 
@@ -392,6 +393,7 @@ DeckSelector.prototype.render = function () {
 const configurarEventosMazoOriginal = DeckSelector.prototype.configurarEventos;
 DeckSelector.prototype.configurarEventos = function () {
   configurarEventosMazoOriginal.call(this);
+  // Con esto actualizo la selección cada vez que se presiona uno de los modos.
   this.querySelectorAll('[data-battle-mode]').forEach((boton) => {
     boton.addEventListener('click', () => {
       this.modoBatalla = boton.getAttribute('data-battle-mode');
@@ -404,6 +406,7 @@ DeckSelector.prototype.configurarEventos = function () {
 
 const iniciarPartidaOriginal = DeckSelector.prototype.iniciarPartida;
 DeckSelector.prototype.iniciarPartida = function () {
+  // Esto agrega el modo escogido al evento que inicia la partida.
   const emitirOriginal = this.dispatchEvent.bind(this);
   this.dispatchEvent = (evento) => {
     if (evento?.type === 'start-battle' && evento.detail) {

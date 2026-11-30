@@ -89,6 +89,7 @@ export function obtenerDisponibilidadEspecial(estadoLado, unidadActiva) {
 }
 
 export function calcularDanoAccion(danoBase, unidadDefensora) {
+  // Esto calcula el daño variable y primero revisa si la unidad alcanza a esquivar.
   const variacionAleatoria = factorAleatorio(0.85, 1.15);
   const danoConFactor = danoBase * variacionAleatoria;
   const danoOriginal = Math.round(danoConFactor);
@@ -105,6 +106,7 @@ export function calcularDanoAccion(danoBase, unidadDefensora) {
     };
   }
 
+  // Si no esquiva, reviso el crítico y después aplico la reducción de la defensa.
   const esCritico = Math.random() < PROBABILIDAD_CRITICO;
   let danoCalculado = esCritico ? danoConFactor * MULTIPLICADOR_CRITICO : danoConFactor;
 
@@ -158,6 +160,7 @@ export function ejecutarAccionTurno(estado, claveActor, accion) {
     const ataque = unidadActor.card.attacks[accion.attackIndex] || unidadActor.card.attacks[0];
     const resultadoDano = calcularDanoAccion(ataque.baseDamage, unidadOponente);
 
+    // Esto reinicia las defensas seguidas y reduce el enfriamiento del poder especial.
     ladoActor.consecutiveDefenses = 0;
     if (ladoActor.specialCooldown > 0) {
       ladoActor.specialCooldown -= 1;
@@ -193,6 +196,7 @@ export function ejecutarAccionTurno(estado, claveActor, accion) {
     }
   } else if (accion.type === 'defense') {
     unidadActor.defending = true;
+    // Con esto cuento defensas consecutivas para limitar la estrategia automática.
     ladoActor.consecutiveDefenses = (ladoActor.consecutiveDefenses || 0) + 1;
     if (ladoActor.specialCooldown > 0) {
       ladoActor.specialCooldown -= 1;
@@ -214,6 +218,7 @@ export function ejecutarAccionTurno(estado, claveActor, accion) {
     const especial = unidadActor.card.special;
     const resultadoDano = calcularDanoAccion(especial.baseDamage, unidadOponente);
 
+    // Esto reinicia las defensas y activa el tiempo de espera del próximo poder especial.
     ladoActor.consecutiveDefenses = 0;
     ladoActor.specialCooldown = Number(especial.cooldown ?? 3);
 
@@ -300,11 +305,13 @@ export function elegirAccionMaquina(estado) {
   return elegirAccionAutomatica(estado, 'cpu');
 }
 
+// Estas probabilidades se usan para los golpes críticos y los esquives.
 export const PROBABILIDAD_CRITICO = 0.12;
 export const MULTIPLICADOR_CRITICO = 1.5;
 export const PROBABILIDAD_ESQUIVE = 0.08;
 
 export function obtenerAccionesValidas(estado, claveActor) {
+  // Esto arma la lista de ataques, defensa y especial que se pueden usar en este turno.
   const ladoActor = estado[claveActor];
   const unidadActiva = ladoActor.units[ladoActor.activeIndex];
   const ataques = (unidadActiva.card.attacks || []).map((_ataque, indice) => ({
@@ -323,6 +330,7 @@ export function obtenerAccionesValidas(estado, claveActor) {
 }
 
 export function elegirAccionAutomatica(estado, claveActor) {
+  // Esto escoge la acción automática: primero puede usar especial o defenderse, y si no ataca.
   const claveOponente = claveActor === 'player' ? 'cpu' : 'player';
   const ladoActor = estado[claveActor];
   const ladoOponente = estado[claveOponente];

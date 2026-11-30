@@ -411,6 +411,7 @@
   }
 }
 
+/* Estos estilos muestran el selector de modo, el aviso automático y los eventos de combate. */
 .arena-mode-toggle {
   display: inline-flex;
   padding: 0.2rem;

@@ -132,6 +132,7 @@ BattleControls.prototype.render = function () {
   renderControlesOriginal.call(this);
   if (!this._estadoControles || !this._estadoControles.unit) return;
 
+  // Esto ajusta el aviso y los botones según el modo actual de la partida.
   const esAutomatico = this._estadoControles.battleMode === 'automatic';
   const encabezado = this.querySelector('.flex.items-center.justify-between');
   if (encabezado) {

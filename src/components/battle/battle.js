@@ -64,6 +64,7 @@ export class BattleArena extends HTMLElement {
       clearTimeout(this.temporizadorMaquina);
       this.temporizadorMaquina = null;
     }
+    // Esto cancela también los tiempos pendientes de animaciones para que no sigan al salir de la batalla.
     if (Array.isArray(this.temporizadoresEfectos)) {
       this.temporizadoresEfectos.forEach((id) => clearTimeout(id));
       this.temporizadoresEfectos = [];
@@ -82,6 +83,7 @@ export class BattleArena extends HTMLElement {
       return;
     }
 
+    // En automático las teclas no eligen acciones; el sistema se encarga de los dos turnos.
     if (this.modoBatalla === 'automatic') return;
     if (this.estadoBatalla.currentActor !== 'player' || this.animando) return;
 
@@ -207,6 +209,7 @@ export class BattleArena extends HTMLElement {
     if (!evento) return;
 
     this.animando = true;
+    // Esto prepara el aviso que se muestra en pantalla si hubo crítico o esquive.
     this.eventoDestacado = evento.dodged
       ? { tipo: 'dodge', texto: '¡ATAQUE ESQUIVADO!' }
       : evento.isCritical
@@ -219,6 +222,7 @@ export class BattleArena extends HTMLElement {
     const elementoAtacante = claveActor === 'player' ? elementoCartaJugador : elementoCartaMaquina;
     const elementoDefensor = claveActor === 'player' ? elementoCartaMaquina : elementoCartaJugador;
 
+    // Con esto escojo el sonido y la animación según cómo respondió quien recibió el golpe.
     const reproducirRespuestaDefensor = () => {
       if (evento.dodged) {
         motorAudio.reproducirEsquive();
@@ -318,6 +322,7 @@ export class BattleArena extends HTMLElement {
         winningCardImage: cartaGanadora?.image || '',
         podiumCards: top3Fichas,
         winner: this.estadoBatalla.winner,
+        // Esto deja guardado si la partida se jugó manual o automáticamente.
         mode: this.modoBatalla || 'manual',
         turnsPlayed: this.estadoBatalla.globalTurn,
         pointsAwarded: puntosOtorgados,
@@ -598,6 +603,7 @@ export class BattleArena extends HTMLElement {
   }
 
   registrarTemporizadorEfecto(funcion, retraso) {
+    // Esto lleva la cuenta de los retrasos de animación para poder cancelarlos cuando haga falta.
     if (!this.temporizadoresEfectos) this.temporizadoresEfectos = [];
     const id = setTimeout(() => {
       this.temporizadoresEfectos = this.temporizadoresEfectos.filter((item) => item !== id);
@@ -608,6 +614,7 @@ export class BattleArena extends HTMLElement {
   }
 
   aplicarModoInicial(modo) {
+    // Aquí dejo listo el modo que se escogió antes de entrar al combate.
     this.modoBatalla = modo === 'automatic' ? 'automatic' : 'manual';
     this.eventoDestacado = null;
     if (this.estadoBatalla) this.estadoBatalla.mode = this.modoBatalla;
@@ -620,6 +627,7 @@ export class BattleArena extends HTMLElement {
   }
 
   cambiarModoBatalla(nuevoModo) {
+    // Esto cambia entre manual y automático mientras la batalla todavía sigue activa.
     const modoNormalizado = nuevoModo === 'automatic' ? 'automatic' : 'manual';
     if (!this.estadoBatalla || this.estadoBatalla.status !== 'playing') return;
     if ((this.modoBatalla || 'manual') === modoNormalizado) return;
@@ -642,6 +650,7 @@ export class BattleArena extends HTMLElement {
   }
 
   programarSiguienteTurno() {
+    // Esto decide quién juega y espera un momento antes de ejecutar la acción automática.
     if (!this.estadoBatalla || this.estadoBatalla.status !== 'playing' || this.animando) return;
 
     const actorActual = this.estadoBatalla.currentActor;
@@ -673,6 +682,7 @@ BattleArena.prototype.render = function () {
   renderBatallaOriginal.call(this);
   if (!this.estadoBatalla) return;
 
+  // Con esto muestro los botones para escoger el modo y marco cuál está activo.
   const estado = this.estadoBatalla;
   const botonSilencio = this.querySelector('#btn-toggle-mute');
   if (botonSilencio?.parentElement) {
@@ -702,6 +712,7 @@ BattleArena.prototype.render = function () {
     );
   }
 
+  // Esto resalta en la mesa y en el registro si el golpe fue crítico o se esquivó.
   if (this.eventoDestacado) {
     const tituloMesa = this.querySelector('.arena-clash-divider span');
     if (tituloMesa) {
@@ -716,6 +727,7 @@ BattleArena.prototype.render = function () {
     if (tipo === 'dodge') elemento.classList.add('arena-log-dodge');
   });
 
+  // Si está en automático, dejo deshabilitados los controles para que no se mezclen acciones.
   const controles = this.querySelector('#battle-controls-panel');
   if (controles && controles._estadoControles) {
     controles.estadoControles = {
@@ -728,6 +740,7 @@ BattleArena.prototype.render = function () {
 
 const configurarEventosBatallaOriginal = BattleArena.prototype.configurarEventos;
 BattleArena.prototype.configurarEventos = function () {
+  // Esto evita que un clic manual se cuele mientras el sistema está jugando o animando.
   const panelControles = this.querySelector('#battle-controls-panel');
   panelControles?.addEventListener('player-action', (evento) => {
     if (this.modoBatalla === 'automatic' || this.animando) {

@@ -125,6 +125,7 @@ customElements.define('battle-card', BattleCard);
 
 const reproducirAnimacionOriginal = BattleCard.prototype.reproducirAnimacion;
 BattleCard.prototype.reproducirAnimacion = function (claseAnimacion) {
+  // Esto quita el efecto crítico o esquive anterior antes de mostrar la nueva animación.
   const contenedor = this.querySelector('.battle-card-box');
   contenedor?.classList.remove('anim-crit', 'anim-dodge');
   reproducirAnimacionOriginal.call(this, claseAnimacion);
